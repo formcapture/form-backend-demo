@@ -492,7 +492,7 @@ ROLLBACK;
 
 ## 5. Step 3: PostgREST checks from the form-backend container
 
-PostgREST has no published port in production, and its image has no shell. The form-backend image has Node with `fetch` (`ghcr.io/formcapture/form-backend:4.0.0`: Node v26). The script below runs **inside the form-backend container with form-backend's own environment**, so it tests exactly the configuration form-backend uses. It only sends GET requests, and it never prints the token.
+PostgREST has no published port in production, and its image has no shell. The form-backend image has Node with `fetch` (`ghcr.io/formcapture/form-backend` 4.0.0 to 4.2.0: Node v26). The script below runs **inside the form-backend container with form-backend's own environment**, so it tests exactly the configuration form-backend uses. It only sends GET requests, and it never prints the token.
 
 ```bash
 docker compose exec -T form-backend node --input-type=module - \

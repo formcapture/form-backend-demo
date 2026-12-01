@@ -18,7 +18,7 @@ The checks are the same as in the Docker variant ([database-permission-checks-pr
 | A view whose owner can't read the base table | `permission denied for table <base table>`, even though the grants on the view look right | **P17** |
 | Healthcheck row missing | form-backend's startup check passes even though nothing was updated | **P11b** |
 
-Every check was tested against PostgreSQL 17 with PostgREST v13. It was run against a healthy database and against a copy with all of the faults above injected, both as a superuser and as a non-superuser. The outputs below come from those runs.
+Every check was tested against PostgreSQL 17 with PostgREST v13. The script was re-run against the demo with PostGIS 17-3.7, PostgREST v16.6 and form-backend 4.2.0 (26 PASS, 0 FAIL, 1 WARN for P13). It was run against a healthy database and against a copy with all of the faults above injected, both as a superuser and as a non-superuser. The outputs below come from those runs.
 
 ---
 

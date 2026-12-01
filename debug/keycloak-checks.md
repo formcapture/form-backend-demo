@@ -179,7 +179,7 @@ export KC_ADMIN_USER=admin
 
 ## 5. Result on the demo setup: the issuer bug
 
-Tested against the demo Keycloak (Keycloak 26.3, live and with realm files) and against realm files with injected faults (every check above reported its fault).
+Tested against the demo Keycloak (Keycloak 26.3, live and with realm files) and against realm files with injected faults (every check above reported its fault). Re-run live against Keycloak 26.8.2 with form-backend 4.2.0 and PostgREST v16.6: 25 PASS, 0 FAIL, with the same two warnings (C10, A09).
 
 The first run against the dev setup found a real bug in **form-backend ≤ 4.0.0**:
 
@@ -191,9 +191,9 @@ FAIL  L01   token issuer matches form-backend KC_AUTH_SERVER_URL
 
 Since February 2026 (`KC_PUBLIC_URL` was introduced, demo commits `7dfec38`/`50b6cae`), `KC_AUTH_SERVER_URL` points to the internal Keycloak URL. That is right for requesting the service token, but form-backend also used it as the expected **issuer of user tokens**, and Keycloak issues browser tokens with the public URL. The signature was valid, the issuer check failed, and every user ended up without roles: forms with `access: true` worked, role-protected forms answered "Insufficient permissions" even for editors.
 
-The fix (form-backend branch `fix/user-token-issuer`) verifies the issuer against `KC_PUBLIC_URL`. Verified in the demo with a real login token of a user in group `/editors`:
+The fix, released in form-backend 4.0.1, verifies the issuer against `KC_PUBLIC_URL`. Verified in the demo with a real login token of a user in group `/editors`:
 
-| Request to `/form/fountains` (role `fountains_editor`) | form-backend 4.0.0 / main | with the fix |
+| Request to `/form/fountains` (role `fountains_editor`) | form-backend 4.0.0 | with the fix (≥ 4.0.1) |
 |---|---|---|
 | user token (public issuer) | 401 Insufficient permissions | **200**, `editable: true` |
 | no token | 401 | 401 |
