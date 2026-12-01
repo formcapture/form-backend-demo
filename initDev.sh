@@ -76,14 +76,14 @@ until docker compose ps | grep keycloak | grep -q "(healthy)"; do
 done
 
 echo "Getting jwt secret..."
-LOADED_PGRST_JWT_SECRET=$(curl --cacert $(pwd)/nginx/certs/rootCA.pem https://auth.${HOSTNAME}/auth/realms/masterportal/protocol/openid-connect/certs)
+LOADED_PGRST_JWT_SECRET=$(curl -fsS --retry 10 --retry-delay 3 --cacert $(pwd)/nginx/certs/rootCA.pem https://auth.${HOSTNAME}/auth/realms/masterportal/protocol/openid-connect/certs)
 LOADED_PGRST_JWT_SECRET_ESCAPED=$(echo ${LOADED_PGRST_JWT_SECRET} | sed 's/"/\\"/g')
 echo "# The secret for verifying the jwt token. Can be taken from auth//realms/masterportal/protocol/openid-connect/certs"
 sed -i '/^PGRST_JWT_SECRET/d' .env
 echo "PGRST_JWT_SECRET=\"${LOADED_PGRST_JWT_SECRET_ESCAPED}\"" >> .env
 
 echo "Getting keycloak public key..."
-KEYCLOAK_PUBLIC_KEY=$(curl --cacert $(pwd)/nginx/certs/rootCA.pem https://auth.${HOSTNAME}/auth/realms/masterportal | jq '.public_key')
+KEYCLOAK_PUBLIC_KEY=$(curl -fsS --retry 10 --retry-delay 3 --cacert $(pwd)/nginx/certs/rootCA.pem https://auth.${HOSTNAME}/auth/realms/masterportal | jq '.public_key')
 echo "# The public key ${KEYCLOAK_PUBLIC_KEY} of the keycloak realm. Can be taken from /auth/realms/masterportal"
 sed -i '/^KEYCLOAK_PUBLIC_KEY/d' .env
 echo "KEYCLOAK_PUBLIC_KEY=${KEYCLOAK_PUBLIC_KEY}" >> .env
