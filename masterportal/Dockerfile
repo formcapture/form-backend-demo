@@ -15,16 +15,15 @@ RUN apk update && apk add --no-cache --virtual .gyp \
 
 WORKDIR /masterportal
 
-ARG MP_TAG=3.17.1
+ARG MP_TAG=3.27.1
 
 RUN git clone https://geowerkstatt-hamburg@bitbucket.org/geowerkstatt-hamburg/masterportal.git . && git checkout v${MP_TAG}
 RUN git clone https://github.com/formcapture/masterportal-addons.git masterportal-addons && cp -r masterportal-addons/addons/* addons/
 
-# Always use version as folder name
-RUN sed -i -E 's/return folderName(\.replace\(.*\))?;/return stableVersionNumber;/' devtools/tasks/getMastercodeVersionFolderName.js \
-    && grep -q 'return stableVersionNumber;' devtools/tasks/getMastercodeVersionFolderName.js
 # canvas (native module) misses #include <cstdint>, which current GCC no longer includes implicitly
-RUN CXXFLAGS="-include cstdint" npm ci && echo "" | npm run build
+# the version is the mastercode folder name (e.g. 3_27_1), index.html refers to it
+RUN CXXFLAGS="-include cstdint" npm ci \
+    && echo "" | MASTERCODE_VERSION_FOLDER="$(echo "${MP_TAG}" | tr . _)" npm run build
 
 # webserver stage
 FROM nginx:1.30.8-alpine-slim@sha256:e9eaa7298465eab06d618c51556fdcf3fb5061f9ff40bd28ee898fbd7ee7f900
