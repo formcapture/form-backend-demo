@@ -8,6 +8,8 @@ services:
       - "9229:9229"
     volumes:
       - ${FORMCAPTURE_BASE_DIR}/backend/:/form-backend
+      # form-backend uses npm workspaces: the packages are in the node_modules of the repository root
+      - ${FORMCAPTURE_BASE_DIR}/node_modules:/node_modules:ro
       - ${PWD}/form-backend/uploads:/form-backend/uploads
       - ${PWD}/form-backend/form_configs:/form-backend/form_configs
     extra_hosts:
